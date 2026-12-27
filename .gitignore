@@ -1,0 +1,17 @@
+# Voices never leave your computer
+/work*/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.pt
+*.safetensors
+permission.txt
+private-words.txt
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/

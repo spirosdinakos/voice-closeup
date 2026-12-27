@@ -1,0 +1,34 @@
+[project]
+name = "voice-closeup"
+version = "0.1.0"
+description = "From recordings to a checked narrator voice, trained on one small graphics card."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = ["numpy", "soundfile"]
+
+[project.optional-dependencies]
+train = ["chatterbox-tts==0.1.7", "librosa", "setuptools<81"]
+subtitles = ["faster-whisper"]
+microphone = ["sounddevice"]
+test = ["pytest", "ruff", "torch"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["voice_closeup"]
+
+[tool.black]
+line-length = 120
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
