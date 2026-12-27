@@ -9,10 +9,12 @@ T = r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})"
 
 
 def _sec(g):
+    """Hours, minutes, seconds and thousandths to seconds."""
     return int(g[0] or 0) * 3600 + int(g[1]) * 60 + int(g[2]) + int(g[3].ljust(3, "0")) / 1000
 
 
 def read(path: Path) -> list[tuple[float, float, str]]:
+    """Read a subtitle file. Lines without text or time are skipped."""
     s = Path(path).read_text(encoding="utf-8-sig")
     if str(path).lower().endswith(".json"):
         return [(float(a), float(b), " ".join(str(t).split())) for a, b, t in json.loads(s) if str(t).strip()]
@@ -47,7 +49,10 @@ def find_for(media: Path) -> Path | None:
 
 
 def save_vtt(cues: list[tuple[float, float, str]], path: Path) -> None:
+    """Write subtitles in the .vtt format."""
+
     def t(s):
+        """Seconds as 00:00:00.000."""
         return f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}"
 
     path.write_text("WEBVTT\n\n" + "\n".join(f"{t(a)} --> {t(b)}\n{x}\n" for a, b, x in cues), encoding="utf-8")

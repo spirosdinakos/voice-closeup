@@ -18,6 +18,7 @@ def plain(text: str) -> str:
 
 
 def words(text: str) -> list[str]:
+    """The words of a text, without punctuation."""
     return re.findall(r"\w+", plain(text))
 
 
@@ -31,6 +32,7 @@ def sounds(text: str, say_as: dict[str, str] | None = None) -> str:
 
 
 def similarity(a: str, b: str) -> float:
+    """How alike two texts are, from 0 to 1."""
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 

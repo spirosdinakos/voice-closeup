@@ -15,14 +15,17 @@ SOUND_LAYERS = ("to_q", "to_k", "to_v", "to_out.0", "net.0.proj", "net.2")
 
 
 def device() -> str:
+    """The graphics card if there is one, otherwise the processor."""
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def voice_part(model) -> torch.nn.Module:
+    """The transformer that chooses the speech tokens. The voice training changes only this."""
     return model.t3.tfmr
 
 
 def sound_part(model) -> torch.nn.Module:
+    """The network that removes noise until a sound picture is left. The sound training changes only this."""
     return model.s3gen.flow.decoder.estimator
 
 
@@ -46,6 +49,7 @@ def load(voice: Path | None = None, sound: Path | None = None):
 
 
 def speak(model, text: str, seed: int, settings: config.Settings) -> np.ndarray:
+    """Say one text. The same seed, text and settings give the same recording again."""
     torch.manual_seed(seed)
     wave = model.generate(
         text,

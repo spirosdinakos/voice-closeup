@@ -42,6 +42,7 @@ def versions() -> list[tuple[str, Path | None, Path | None]]:
 
 
 def sentences(language: str) -> list[str]:
+    """The sentences to compare: your own from test_sentences.txt, or a few ready ones."""
     own = config.WORK / "test_sentences.txt"
     if own.exists():
         return [line.strip() for line in own.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -49,6 +50,7 @@ def sentences(language: str) -> list[str]:
 
 
 def main() -> None:
+    """Let every version say the same sentences with the same seed, and put the recordings on one page."""
     need_permission()
     settings = config.load_settings()
     config.COMPARE.mkdir(parents=True, exist_ok=True)
@@ -61,6 +63,7 @@ def main() -> None:
             wave = chatterbox.speak(model, text.prepare(sentence, settings.language), settings.seed, settings)
             tracks[i, v] = f"{i}_{v}.wav"
             sf.write(config.COMPARE / tracks[i, v], wave, config.SAMPLE_RATE)
+        # One model at a time: two do not fit on a small card.
         del model
         print(f"{name}: done", flush=True)
 

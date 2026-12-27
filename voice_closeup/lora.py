@@ -12,7 +12,10 @@ from torch import nn
 
 
 class LoraLinear(nn.Module):
+    """One frozen layer with its small trainable addition."""
+
     def __init__(self, base: nn.Linear, rank: int, alpha: int, dropout: float = 0.0) -> None:
+        """A gets small random numbers and B gets zeros, so the addition starts as exactly nothing."""
         super().__init__()
         device = base.weight.device
         self.base = base
@@ -22,6 +25,7 @@ class LoraLinear(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     def forward(self, x: torch.Tensor, *args, **kwargs) -> torch.Tensor:
+        """The old answer plus the learned correction."""
         return self.base(x) + (self.dropout(x) @ self.A.T @ self.B.T) * self.scale
 
 
@@ -29,6 +33,7 @@ class LoraSet:
     """All the LoRA layers of one model part, which can be saved, loaded and trained together."""
 
     def __init__(self, root: nn.Module, targets: tuple[str, ...], rank: int, alpha: int, dropout: float = 0.0) -> None:
+        """Freeze the model, then replace every target layer by a LoraLinear that contains it."""
         self.rank, self.alpha = rank, alpha
         self.layers: dict[str, LoraLinear] = {}
         names = [n for n, m in root.named_modules() if isinstance(m, nn.Linear) and _is_target(n, targets)]
@@ -44,13 +49,16 @@ class LoraSet:
             self.layers[name] = layer
 
     def parameters(self) -> list[nn.Parameter]:
+        """The only numbers that the optimizer may change."""
         return [p for layer in self.layers.values() for p in (layer.A, layer.B)]
 
     def set_training(self, on: bool) -> None:
+        """Dropout is for learning only. It must be off when we measure."""
         for layer in self.layers.values():
             layer.dropout.train(on)
 
     def state(self) -> dict[str, torch.Tensor]:
+        """A copy of all A and B matrices, ready to be saved."""
         out = {}
         for name, layer in self.layers.items():
             out[f"{name}.lora_A"] = layer.A.detach().cpu().clone()
@@ -58,6 +66,7 @@ class LoraSet:
         return out
 
     def load(self, state: dict[str, torch.Tensor]) -> None:
+        """Put a saved state back into the layers."""
         with torch.no_grad():
             for name, layer in self.layers.items():
                 layer.A.copy_(state[f"{name}.lora_A"])
@@ -65,6 +74,7 @@ class LoraSet:
 
 
 def _is_target(name: str, targets: tuple[str, ...]) -> bool:
+    """True if a layer name ends with one of the target names."""
     return any(name == t or name.endswith("." + t) for t in targets)
 
 

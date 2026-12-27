@@ -9,6 +9,7 @@ class Listener:
     """Loads Whisper once and halves the batch when the card runs out of memory."""
 
     def __init__(self, model_name: str, language: str, batch: int = 6) -> None:
+        """Load the model, in half precision on a graphics card."""
         import torch
         from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
@@ -20,6 +21,7 @@ class Listener:
         self.model = model.to(self.device).eval()
 
     def _hear(self, waves: list[np.ndarray]) -> list[str]:
+        """One batch of clips to texts. Whisper needs 16,000 samples a second."""
         import torch
         import torchaudio
 
@@ -36,6 +38,7 @@ class Listener:
         return [t.strip() for t in self.processor.batch_decode(tokens, skip_special_tokens=True)]
 
     def hear(self, waves: list[np.ndarray]) -> list[str]:
+        """All clips to texts, in the same order."""
         import torch
 
         texts: list[str] = []

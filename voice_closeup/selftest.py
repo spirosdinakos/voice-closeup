@@ -34,6 +34,7 @@ warmup_steps = 2
 
 
 def make_clips(copies: int = 4) -> None:
+    """Let Chatterbox's own voice say a few sentences, in a few different ways."""
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
     voice = ChatterboxMultilingualTTS.from_pretrained(device=model.device())
@@ -47,6 +48,7 @@ def make_clips(copies: int = 4) -> None:
 
 
 def main() -> None:
+    """Run every step, one after the other, in a folder of its own."""
     if config.WORK.exists():
         shutil.rmtree(config.WORK)
     config.CLIPS.mkdir(parents=True)

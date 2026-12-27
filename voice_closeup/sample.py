@@ -18,6 +18,7 @@ def cleanness(wave: np.ndarray) -> float:
 
 
 def main(minutes: float = 30) -> None:
+    """Take the cleanest clips first until the sample is long enough."""
     need_permission()
     clips = json.loads(config.TRAIN_LIST.read_text(encoding="utf-8"))
     waves = [audio.read(config.CLIPS / f"{c['id']}.wav") for c in clips if c["seconds"] >= 5]

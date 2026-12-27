@@ -38,9 +38,11 @@ def group_sentences(cues: list[tuple[float, float, str]]) -> list[Span]:
     """Join subtitle lines into spans that start after a sentence end and stop at a sentence end."""
     spans: list[Span] = []
     current: list[int] = []
+    # False after a broken sentence: what follows would start in the middle of a thought.
     starts_clean = True
 
     def close(clean: bool) -> None:
+        """End the current span. Keep it only if it starts and ends at a sentence border."""
         nonlocal starts_clean
         if current and clean and starts_clean:
             first, last = current[0], current[-1]
@@ -75,11 +77,13 @@ def cut_span(wave: np.ndarray, level: np.ndarray, span: Span) -> tuple[np.ndarra
     """The clip and "", or None and the reason why it cannot be used. `level` is the loudness, 100 values a second."""
 
     def frame(seconds: float) -> int:
+        """Seconds to frame number."""
         return int(round(seconds * FRAMES))
 
     around = level[max(0, frame(span.start) - 100) : frame(span.end) + 100]
     if len(around) < 100:
         return None, "too short"
+    # What counts as silence depends on the recording, so it is measured around each sentence.
     floor, loud = np.percentile(around, 5), np.percentile(around, 90)
     if loud - floor < 15:
         return None, "noisy"
@@ -151,6 +155,7 @@ def cut_recording(media: Path, cues: list[tuple[float, float, str]], prefix: str
 
 
 def main(transcribe: bool = False) -> None:
+    """Cut every recording in the recordings folder and save the list of clips."""
     need_permission()
     settings = config.load_settings()
     config.RECORDINGS.mkdir(parents=True, exist_ok=True)

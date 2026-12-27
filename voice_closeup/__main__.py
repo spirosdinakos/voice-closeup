@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 def main() -> None:
+    """Read the step from the command line and run it."""
     parser = argparse.ArgumentParser(prog="voice_closeup", description="From recordings to a checked narrator voice.")
     steps = parser.add_subparsers(dest="step", required=True, metavar="step")
 

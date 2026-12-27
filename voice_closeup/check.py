@@ -24,10 +24,12 @@ def judge(written: str, heard: str) -> dict[str, float]:
 
 
 def is_good(score: dict[str, float]) -> bool:
+    """The whole text must match well. The first and last words may match less, because Whisper often mishears them."""
     return score["all"] >= 0.84 and score["first"] >= 0.6 and score["last"] >= 0.6
 
 
 def main(listener=None) -> None:
+    """Check every new clip and write the list of clips to train with. Clips that were checked before are skipped."""
     need_permission()
     settings = config.load_settings()
     clips = json.loads(config.CLIP_LIST.read_text(encoding="utf-8"))
@@ -37,6 +39,7 @@ def main(listener=None) -> None:
             entry = json.loads(line)
             done[entry["id"]] = entry
 
+    # Clips of similar length together: less empty space in each batch, so it is faster.
     todo = sorted((c for c in clips if c["id"] not in done), key=lambda c: c["seconds"])
     print(f"{len(clips)} clips, {len(todo)} to check")
     if todo:
@@ -58,5 +61,6 @@ def main(listener=None) -> None:
     hours = sum(c["seconds"] for c in kept) / 3600
     questions = sum(c["text"].rstrip().endswith(("?", ";", "\u037e")) for c in kept)
     print(f"Kept {len(kept)} of {len(clips)} clips, {hours:.2f} hours. {questions} end with a question. Next: sample")
+    # So few good clips mean that the subtitles don't fit the recording. Training on them would waste hours.
     if len(kept) < 0.5 * len(clips):
         raise SystemExit("Fewer than half passed. Check the subtitles before you train.")

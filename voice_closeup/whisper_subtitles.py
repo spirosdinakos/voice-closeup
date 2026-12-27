@@ -7,6 +7,7 @@ MODELS = {"fast": "small", "better": "medium", "best": "large-v3"}  # downloaded
 
 
 def _has_card() -> bool:
+    """True if faster-whisper can use an NVIDIA card."""
     try:
         import ctranslate2
 
@@ -23,6 +24,7 @@ def transcribe(media: Path, language: str = "", quality: str = "better") -> list
         sys.exit("Whisper is not installed. Run: pip install faster-whisper")
 
     def listen(device: str, compute_type: str) -> list[tuple[float, float, str]]:
+        """Transcribe the whole file on one device."""
         model = WhisperModel(MODELS.get(quality, quality), device=device, compute_type=compute_type)
         segments, info = model.transcribe(str(media), language=language or None, vad_filter=True)
         print(f"Whisper is listening to {media.name} ({info.duration / 60:.0f} minutes)", flush=True)

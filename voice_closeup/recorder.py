@@ -19,6 +19,7 @@ SR = 48000
 
 
 def total_minutes():
+    """How much has been recorded so far."""
     s = 0.0
     for f in RAW.glob("*.wav"):
         with contextlib.suppress(Exception):
@@ -27,7 +28,10 @@ def total_minutes():
 
 
 class App:
+    """A small window with one button, a level meter and the minutes collected."""
+
     def __init__(self, root):
+        """Build the window."""
         self.root = root
         self.rec = False
         self.q = queue.Queue()
@@ -58,14 +62,17 @@ class App:
         self.tick()
 
     def show(self, extra=""):
+        """Show the collected minutes, and a second line if there is one."""
         self.info.config(text=f"Collected so far: {self.collected:.1f} min" + extra)
 
     def callback(self, data, frames, t, status):
+        """Called by the microphone many times a second. It must be quick, so it only passes the sound on."""
         self.level = float(np.sqrt((data**2).mean()))
         if self.rec:
             self.q.put(data.copy())
 
     def writer(self, path):
+        """Runs in its own thread and writes the sound to disk while the person speaks."""
         with sf.SoundFile(str(path), "w", SR, 1, "PCM_16") as f:
             while self.rec or not self.q.empty():
                 try:
@@ -75,6 +82,7 @@ class App:
                     pass
 
     def toggle(self):
+        """The button: start a new file, or finish the current one."""
         if not self.rec:
             self.path = RAW / f"{datetime.datetime.now():%Y%m%d_%H%M%S}.wav"
             self.rec = True
@@ -90,6 +98,7 @@ class App:
             self.show(f"\nSaved: {self.path.name}")
 
     def tick(self):
+        """Move the level meter and the clock, ten times a second."""
         w = min(260, int(self.level * 260 * 8))
         self.meter.coords(self.bar, 0, 0, w, 12)
         self.meter.itemconfig(self.bar, fill="#ef5350" if w > 240 else "#66bb6a")
@@ -100,6 +109,7 @@ class App:
 
 
 def main():
+    """Open the window and the microphone."""
     RAW.mkdir(parents=True, exist_ok=True)
     root = tk.Tk()
     app = App(root)
@@ -107,6 +117,7 @@ def main():
     stream.start()
 
     def close():
+        """Finish the recording before the window closes."""
         if app.rec:
             app.toggle()
         stream.stop()

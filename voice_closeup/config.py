@@ -41,6 +41,8 @@ class TrainSettings:
 
 @dataclass(frozen=True)
 class Settings:
+    """Everything that can be changed in settings.toml. The defaults are the values that worked for us."""
+
     language: str = "el"
     seed: int = 1000
     exaggeration: float = 0.5

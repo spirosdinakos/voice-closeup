@@ -21,7 +21,10 @@ DROP_TEXT = 0.1  # share of clips learned without their text: speaking uses this
 
 
 class VoiceLoss:
+    """Calculates how surprised the model is by the speech tokens of a clip."""
+
     def __init__(self, t3, condition, texts: dict[str, torch.Tensor], tokens: dict[str, torch.Tensor]) -> None:
+        """Keep the model, the texts and the tokens ready."""
         self.t3, self.condition, self.texts, self.tokens = t3, condition, texts, tokens
         self.device = next(t3.parameters()).device
 
@@ -30,9 +33,11 @@ class VoiceLoss:
         return torch.cat([torch.tensor([start]), middle.long(), torch.tensor([stop])])[None].to(self.device)
 
     def __call__(self, clip: dict, rng: random.Random | None) -> torch.Tensor:
+        """Show the model the text and the tokens so far, and compare each guess with the next real token."""
         t3, signs = self.t3, self.t3.hp
         written = self._wrap(signs.start_text_token, self.texts[clip["id"]], signs.stop_text_token)
         spoken = self._wrap(signs.start_speech_token, self.tokens[clip["id"]], signs.stop_speech_token)
+        # The model sees everything except the last token, and must guess everything except the first.
         inputs = spoken[:, :-1]
         if rng is not None and rng.random() < DROP_TEXT:
             # With a cfg weight, Chatterbox builds two versions and blanks the text of the second. Keep that one.
@@ -54,6 +59,7 @@ class VoiceLoss:
 
 
 def main(resume: bool = False, stop_after: int = 0, load=chatterbox.load) -> None:
+    """Load the model, add LoRA to the voice part and train it."""
     need_permission()
     settings = config.load_settings()
     if any(config.VOICE_SAVES.glob("step*.pt")) and not resume:

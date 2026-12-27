@@ -28,7 +28,10 @@ MAX_FRAMES = 1300  # 26 seconds of sample and clip together
 
 
 class SoundLoss:
+    """Calculates how far the model is from the real sound of a clip."""
+
     def __init__(self, s3gen, sample: np.ndarray, tokens: dict[str, torch.Tensor], others: list[dict]) -> None:
+        """Keep the model, the tokens and the sample of the speaker ready."""
         self.s3gen, self.flow, self.tokens = s3gen, s3gen.flow, tokens
         self.others = [c for c in others if c["seconds"] >= 5]
         self.device = next(s3gen.flow.parameters()).device
@@ -52,9 +55,11 @@ class SoundLoss:
         }
 
     def _clip(self, clip: dict) -> np.ndarray:
+        """The sound of one clip."""
         return audio.read(config.CLIPS / f"{clip['id']}.wav")
 
     def __call__(self, clip: dict, rng: random.Random | None) -> torch.Tensor:
+        """Learning uses one random noise level. The check always uses the same four, so checks can be compared."""
         if rng is None:
             seed = sum(clip["id"].encode())
             losses = [self._at(clip, self.sample, level, seed + i) for i, level in enumerate(CHECK_NOISE)]
@@ -88,9 +93,11 @@ class SoundLoss:
             if not hints:
                 content, speaker, known = content * 0, speaker * 0, known * 0
 
+            # The cosine gives more training to noisy pictures, as in the original training of Chatterbox.
             time = 1 - math.cos(level * math.pi / 2)
             noise = torch.randn(real.shape, generator=torch.Generator().manual_seed(seed)).to(self.device)
             noisy = (1 - time) * noise + time * real
+            # This is what the model must guess: the straight way from the noise to the real picture.
             direction = real - noise
 
         with torch.autocast(self.device.type, dtype=self.precision or torch.bfloat16, enabled=bool(self.precision)):
@@ -106,6 +113,7 @@ class SoundLoss:
 
 
 def main(resume: bool = False, stop_after: int = 0, load=chatterbox.load) -> None:
+    """Load the model, add LoRA to the sound part and train it."""
     need_permission()
     settings = config.load_settings()
     if any(config.SOUND_SAVES.glob("step*.pt")) and not resume:

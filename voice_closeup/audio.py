@@ -10,6 +10,7 @@ from .config import SAMPLE_RATE
 
 
 def read(path: Path) -> np.ndarray:
+    """A clip as numbers from -1 to 1. Refuses another sample rate: the voice would sound too fast or slow."""
     wave, rate = sf.read(path, dtype="float32", always_2d=True)
     if rate != SAMPLE_RATE:
         raise ValueError(f"{path} has {rate} Hz, expected {SAMPLE_RATE}")
@@ -24,12 +25,14 @@ def decode(path: Path) -> np.ndarray:
 
 
 def frame_rms(wave: np.ndarray, seconds: float) -> np.ndarray:
+    """Cut the sound into short frames and give the average strength of each one."""
     hop = int(SAMPLE_RATE * seconds)
     count = len(wave) // hop
     return np.sqrt((wave[: count * hop].reshape(count, hop) ** 2).mean(axis=1) + 1e-12)
 
 
 def loudness_db(wave: np.ndarray, seconds: float = 0.01) -> np.ndarray:
+    """The same, in decibels: closer to how loud we hear it."""
     return 20 * np.log10(frame_rms(wave, seconds))
 
 
@@ -49,6 +52,7 @@ def speech_end(wave: np.ndarray) -> float:
 
 
 def trim_end(wave: np.ndarray, keep: float = 0.25) -> np.ndarray:
+    """Remove the silence after the last sound, but keep a short breath."""
     end = speech_end(wave)
     return wave[: int((end + keep) * SAMPLE_RATE)] if end else wave
 
@@ -64,5 +68,6 @@ def longest_pause(wave: np.ndarray) -> float:
 
 
 def match_level(wave: np.ndarray, rms: float) -> np.ndarray:
+    """Make a clip as loud as the voice sample, without letting it clip."""
     gain = min(rms / (np.sqrt((wave**2).mean()) + 1e-6), 0.99 / (np.abs(wave).max() + 1e-6))
     return np.clip(wave * gain, -1, 1)

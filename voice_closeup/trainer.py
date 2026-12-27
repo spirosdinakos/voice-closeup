@@ -43,14 +43,17 @@ def learning_rate(step: int, total: int, settings: TrainSettings) -> float:
 
 
 def list_saves(folder: Path) -> list[Path]:
+    """All saves in a folder, oldest first."""
     return sorted(folder.glob("step*.pt"))
 
 
 def step_of(save: Path) -> int:
+    """The training step in the name of a save."""
     return int(save.stem.removeprefix("step"))
 
 
 def read_log(folder: Path) -> list[dict]:
+    """The losses of every save, as numbers."""
     file = folder / "log.csv"
     if not file.exists():
         return []
@@ -66,6 +69,8 @@ def best_save(folder: Path) -> Path | None:
 
 
 class Trainer:
+    """Trains one LoraSet with one loss function. It does not know which part of the voice it trains."""
+
     def __init__(
         self,
         name: str,
@@ -75,6 +80,7 @@ class Trainer:
         settings: TrainSettings,
         precision: torch.dtype | None = None,
     ) -> None:
+        """`precision` is the number format. With float16, the scaler keeps tiny gradients from becoming zero."""
         self.name, self.folder, self.layers, self.loss, self.settings = name, folder, layers, loss, settings
         self.optimizer = torch.optim.AdamW(
             layers.parameters(), lr=settings.learning_rate, weight_decay=settings.weight_decay
@@ -102,6 +108,7 @@ class Trainer:
             return
 
     def check(self, clips: list[dict]) -> float:
+        """The average loss on the held-back clips. Nothing is learned here."""
         self.layers.set_training(False)
         with torch.no_grad():
             result = sum(self.loss(c, None).item() for c in clips) / len(clips)
@@ -109,6 +116,7 @@ class Trainer:
         return result
 
     def save(self, train_loss: float, check_loss: float, total: int) -> None:
+        """Write the save, the state for continuing, one line in the log, and the live page."""
         lora = {"rank": self.layers.rank, "alpha": self.layers.alpha}
         _write(
             self.folder / f"step{self.step:05d}.pt",
@@ -144,6 +152,7 @@ class Trainer:
 
         while self.step < total:
             epoch, position = divmod(self.step, per_epoch)
+            # A new order in every round, but always the same one for the same round.
             order = list(range(len(train)))
             random.Random(100 + epoch).shuffle(order)
             rng = random.Random(self.step)
@@ -160,6 +169,7 @@ class Trainer:
                     torch.cuda.empty_cache()
                     skipped += 1
                     print(f"  not enough memory for {train[i]['id']}, skipped ({skipped})")
+            # Limit the size of one correction, so a single strange clip cannot spoil the voice.
             self.scaler.unscale_(self.optimizer)
             torch.nn.utils.clip_grad_norm_(self.layers.parameters(), 1.0)
             self.scaler.step(self.optimizer)

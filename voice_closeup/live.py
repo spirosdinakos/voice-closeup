@@ -16,9 +16,11 @@ def chart(rows: list[dict], total: int) -> str:
     low, high = low - margin, high + margin
 
     def x(step: float) -> float:
+        """Training step to a place on the picture."""
         return LEFT + step / total * WIDTH
 
     def y(value: float) -> float:
+        """Loss to a place on the picture: high losses are at the top."""
         return TOP + (high - value) / (high - low) * HEIGHT
 
     parts = []
@@ -40,6 +42,7 @@ def chart(rows: list[dict], total: int) -> str:
 
 
 def write_page(path: Path, name: str, rows: list[dict], total: int) -> None:
+    """Write the page again after every save. The browser loads it again every 30 seconds."""
     last, best = rows[-1], min(rows, key=lambda r: r["check_loss"])
     path.write_text(
         f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="30">

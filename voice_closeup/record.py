@@ -24,6 +24,8 @@ TAKES = 3
 
 @dataclass
 class Verdict:
+    """How good a take is, and what is wrong with it."""
+
     score: float  # 0 to 100
     problems: list[str]
 
@@ -79,7 +81,10 @@ def best_take(verdicts: dict[int, Verdict]) -> int:
 
 
 class Recorder:
+    """Keeps the takes of one script and what Whisper heard in them. Everything is saved, so it can be stopped."""
+
     def __init__(self, script: list[str], settings: config.Settings) -> None:
+        """Prepare the folders and load what was heard in an earlier run."""
         self.script, self.settings, self.say_as = script, settings, read_say_as()
         self.takes = config.NARRATION / "takes"
         self.takes.mkdir(parents=True, exist_ok=True)
@@ -87,9 +92,11 @@ class Recorder:
         self.heard = json.loads(self.heard_file.read_text(encoding="utf-8")) if self.heard_file.exists() else {}
 
     def path(self, sentence: str, take: int) -> Path:
+        """Where a take is saved."""
         return self.takes / f"{key(sentence)}_{take}.flac"
 
     def record(self, sentences: list[str], takes: list[int], load) -> None:
+        """Record the takes that do not exist yet. `load` gives the model, and is only called if there is work."""
         todo = [(s, t) for t in takes for s in sentences if not self.path(s, t).exists()]
         print(f"{len(todo)} takes to record")
         if not todo:
@@ -97,14 +104,17 @@ class Recorder:
         model = load()
         for i, (sentence, take) in enumerate(todo, 1):
             ready = text.prepare(sentence, self.settings.language, self.say_as)
+            # Every take has its own seed. The same seed would only repeat the same mistake.
             wave = audio.trim_end(chatterbox.speak(model, ready, self.settings.seed + 100 * take, self.settings))
             temporary = self.path(sentence, take).with_suffix(".part")
             sf.write(temporary, wave, config.SAMPLE_RATE, format="FLAC")
+            # The final name appears only when the file is complete, so a stop never leaves half a take.
             temporary.replace(self.path(sentence, take))
             if i % 10 == 0 or i == len(todo):
                 print(f"  {i} of {len(todo)}", flush=True)
 
     def listen(self, new_listener) -> None:
+        """Let Whisper write down every take that it has not heard yet."""
         names = [self.path(s, t).stem for s in self.script for t in range(1, TAKES + 1) if self.path(s, t).exists()]
         todo = [n for n in names if n not in self.heard]
         print(f"{len(todo)} takes to check")
@@ -118,6 +128,7 @@ class Recorder:
             self.heard_file.write_text(json.dumps(self.heard, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def verdicts(self, sentence: str) -> dict[int, Verdict]:
+        """The verdict on every take of one sentence."""
         out = {}
         for take in range(1, TAKES + 1):
             path = self.path(sentence, take)
@@ -138,6 +149,7 @@ class Recorder:
 
 
 def write_report(doubtful: list[tuple[str, Verdict]], total: int) -> None:
+    """A page with only the doubtful sentences, so a person listens to a few and not to all."""
     rows = "".join(
         f"<p><b>{html.escape(', '.join(v.problems))}</b><br>{html.escape(s)}<br>"
         f'<audio controls preload="none" src="{key(s)}.flac"></audio></p>'
@@ -151,14 +163,17 @@ def write_report(doubtful: list[tuple[str, Verdict]], total: int) -> None:
 
 
 def main(script: Path, load=None, new_listener=None) -> None:
+    """Record a script from start to end. The tests give their own `load` and `new_listener`."""
     need_permission()
     settings = config.load_settings()
 
     def load_trained():
+        """Chatterbox with the newest voice save and the best sound save."""
         voices = list_saves(config.VOICE_SAVES)
         return chatterbox.load(voices[-1] if voices else None, best_save(config.SOUND_SAVES))
 
     def load_whisper():
+        """Whisper, loaded only when there is something to hear."""
         from .whisper import Listener
 
         return Listener(settings.whisper_model, settings.language)
