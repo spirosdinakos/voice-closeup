@@ -28,7 +28,7 @@ def split_clips(clips: list[dict]) -> tuple[list[dict], list[dict]]:
         return data["train"], data["check"]
     clips = list(clips)
     random.Random(7).shuffle(clips)
-    count = max(2, min(80, len(clips) // 25))
+    count = max(2, min(4, len(clips) // 10), min(80, len(clips) // 25))
     data = {"check": clips[:count], "train": clips[count:]}
     config.SPLIT.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return data["train"], data["check"]
@@ -66,6 +66,20 @@ def best_save(folder: Path) -> Path | None:
     saves = {step_of(s): s for s in list_saves(folder)}
     rows = [r for r in read_log(folder) if r["step"] in saves]
     return saves[int(min(rows, key=lambda r: r["check_loss"])["step"])] if rows else None
+
+
+def chosen_save(folder: Path) -> Path | None:
+    """The save to speak with: the last one, unless it got clearly worse on sentences it never saw.
+
+    With hours of speech the last save sounded better than the best one, although its check loss was a little higher.
+    With minutes of speech the last save has learned the sentences by heart, and the check loss shows it.
+    """
+    saves, best = list_saves(folder), best_save(folder)
+    if not best:
+        return saves[-1] if saves else None
+    losses = {int(row["step"]): row["check_loss"] for row in read_log(folder)}
+    by_heart = losses.get(step_of(saves[-1]), 0) > losses[step_of(best)] + 0.1
+    return best if by_heart else saves[-1]
 
 
 class Trainer:
@@ -149,6 +163,10 @@ class Trainer:
         started, first, losses, skipped = time.time(), self.step, [], 0
         self.layers.set_training(True)
         print(f"{self.name}: {len(train)} clips, {total} steps, a save every {settings.save_every}")
+
+        if self.step == 0:
+            # Without this number, nobody can say whether the training helped at all.
+            print(f"Before training: check {self.check(check):.3f}", flush=True)
 
         while self.step < total:
             epoch, position = divmod(self.step, per_epoch)

@@ -41,7 +41,22 @@ You need Python 3.11, [FFmpeg](https://ffmpeg.org/download.html) and an NVIDIA c
 pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
 pip install -e ".[train]"
 python -m voice_closeup self-test        # about 15 minutes: does every step work on this computer?
+```
 
+## Try it with your own voice
+
+```bash
+pip install -e ".[train,microphone]"
+python -m voice_closeup demo             # --language el for Greek
+```
+
+On Windows, `set VOICE_WORK=work-demo-en` and then `python -m voice_closeup say` opens a window where you write anything and hear it in your voice.
+
+A window shows 45 sentences, one at a time. Press Space, read, press Space again. It takes about five minutes of speech. Then both trainings run by themselves, and a page lets you hear the real you next to every version, saying three sentences that the training never heard.
+
+Use a wired microphone: many Bluetooth headsets leave out the high sounds, and the consonants get blurred. Five minutes are enough to hear the idea. A voice for real work needs an hour or more:
+
+```bash
 # Put recordings in work/recordings, with subtitles of the same name (talk.mp4 + talk.vtt)
 python -m voice_closeup cut              # add --transcribe to write missing subtitles
 python -m voice_closeup check
@@ -74,7 +89,7 @@ learning_rate = 4e-5
 | Every random choice depends only on the step | A run that was stopped gives the same result as one that wasn't. A [test](tests/test_training.py) proves it |
 | Takes are compared by sound, not by spelling | In Greek, "τη θέση" and "τι θέσει" sound the same |
 
-[**What went wrong, and how we found it**](docs/what-went-wrong.md) is the most useful page here. It has five mistakes that no error message showed.
+[**What went wrong, and how we found it**](docs/what-went-wrong.md) is the most useful page here. It has seven mistakes that no error message showed.
 
 ## Honest limits
 

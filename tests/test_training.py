@@ -102,3 +102,15 @@ def test_learning_rate_rises_then_falls():
     rates = [trainer.learning_rate(i, 100, s) for i in range(100)]
     assert max(rates) == pytest.approx(1.0) and rates.index(max(rates)) in (9, 10)
     assert rates[0] == pytest.approx(0.1) and rates[-1] < 0.11
+
+
+@pytest.mark.parametrize("last_loss, chosen", [(3.46, 40), (4.89, 20)])
+def test_a_voice_that_learned_by_heart_is_not_chosen(work, last_loss, chosen):
+    config.VOICE_SAVES.mkdir()
+    rows = (
+        "time,step,train_loss,check_loss,learning_rate\n10:00,20,3.6,3.44,1e-4\n10:01,40,1.8," + f"{last_loss},1e-4\n"
+    )
+    (config.VOICE_SAVES / "log.csv").write_text(rows, encoding="utf-8")
+    for step in (20, 40):
+        (config.VOICE_SAVES / f"step{step:05d}.pt").touch()
+    assert trainer.step_of(trainer.chosen_save(config.VOICE_SAVES)) == chosen

@@ -1,6 +1,7 @@
 """Step 6. The same sentences from every version, next to each other. Your ear decides, not the loss."""
 
 import html
+import shutil
 from pathlib import Path
 
 import soundfile as sf
@@ -8,7 +9,7 @@ import soundfile as sf
 from . import config, text, trainer
 from . import model as chatterbox
 from .permission import need_permission
-from .trainer import best_save, list_saves
+from .trainer import best_save, chosen_save, list_saves
 
 SENTENCES = {
     "el": [
@@ -37,7 +38,9 @@ def versions() -> list[tuple[str, Path | None, Path | None]]:
         found.append((f"Trained voice, step {trainer.step_of(save)} ({note})", save, None))
     sound = best_save(config.SOUND_SAVES)
     if sound:
-        found.append((f"Trained voice and trained sound, step {trainer.step_of(sound)}", last, sound))
+        voice = chosen_save(config.VOICE_SAVES)
+        name = f"Trained voice (step {trainer.step_of(voice)}) and trained sound (step {trainer.step_of(sound)})"
+        found.append((name, voice, sound))
     return found
 
 
@@ -69,7 +72,11 @@ def main() -> None:
 
     page = [f'<!doctype html><meta charset="utf-8"><title>Compare</title><style>{STYLE}</style><h1>Compare</h1>']
     for i, sentence in enumerate(texts):
-        players = "".join(
+        players = ""
+        if (config.REAL / f"{i}.wav").exists():
+            shutil.copy(config.REAL / f"{i}.wav", config.COMPARE / f"{i}_real.wav")
+            players = f'<p>The real person<br><audio controls preload="none" src="{i}_real.wav"></audio></p>'
+        players += "".join(
             f'<p>{html.escape(name)}<br><audio controls preload="none" src="{tracks[i, v]}"></audio></p>'
             for v, name in enumerate(names)
         )

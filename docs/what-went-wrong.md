@@ -51,3 +51,26 @@ But the finished videos were still duller than the recordings. We suspected the 
 **The cause:** the sound part expects two picture frames for each token. When a sample had an odd number of frames, everything after it moved by one frame. In a part of the examples, the model learned from a picture that was 0.02 seconds late.
 
 **In the code:** `SoundLoss._reference` cuts both to the same moment, and `test_sample_and_tokens_end_together` keeps it that way.
+
+## 6. The demo learned its sentences by heart
+
+**What we saw:** the first demo trained on 37 clips, about three minutes of speech. The training loss fell beautifully, from 3.65 to 0.67. The check loss, on four sentences it was not learning from, went the other way.
+
+| Demo with the same recordings | Learning rate | Rounds | Best check loss | Last check loss |
+| --- | --- | --- | --- | --- |
+| First try | 1e-4 | 10 | 4.29 | 5.33 |
+| Second try | 2e-5 | 3 | 4.09 | 4.10 |
+
+**What we heard:** the second one made fewer mistakes.
+
+**What we learned:** with little speech, small steps and few rounds. A falling training loss alone proves nothing.
+
+**In the code:** `trainer.chosen_save` takes the last save, but not if its check loss got clearly worse. Every training also prints its check loss before the first step.
+
+## 7. The microphone was the limit
+
+**What we heard:** blurred consonants in the demo, whatever we trained.
+
+**What we measured:** the recordings had almost nothing above 8 kHz: a drop of about 30 dB within 1,000 Hz. Some microphones, many Bluetooth headsets among them, send only that much. A voice cannot learn a sound that is not in its recordings.
+
+**In the code:** `read-aloud` lists the microphones and says so when one leaves out the high sounds.

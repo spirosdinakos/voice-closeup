@@ -18,6 +18,7 @@ SAMPLE = WORK / "voice_sample.wav"
 VOICE_SAVES = WORK / "voice_saves"
 SOUND_SAVES = WORK / "sound_saves"
 COMPARE = WORK / "compare"
+REAL = WORK / "real"  # real recordings of the test sentences, if there are any
 NARRATION = WORK / "narration"
 PERMISSION = WORK / "permission.txt"
 

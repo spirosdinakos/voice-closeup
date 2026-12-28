@@ -11,6 +11,7 @@ def main() -> None:
     steps = parser.add_subparsers(dest="step", required=True, metavar="step")
 
     steps.add_parser("record-yourself", help="0. record your own voice with one button")
+    steps.add_parser("read-aloud", help="0. or read sentences from the screen: clips without subtitles or cutting")
     cut = steps.add_parser("cut", help="1. recordings and subtitles -> clips of whole sentences")
     cut.add_argument("--transcribe", action="store_true", help="write missing subtitles with Whisper")
     steps.add_parser("check", help="2. Whisper keeps only the clips that say what their text says")
@@ -27,12 +28,19 @@ def main() -> None:
     record = steps.add_parser("record", help="7. record a whole script, check it, and repeat the bad takes")
     record.add_argument("script", type=Path, help=".txt with one sentence per line, or a Study Close-Up .json script")
     steps.add_parser("self-test", help="try every step for a few minutes, with the voice that Chatterbox brings along")
+    steps.add_parser("say", help="write anything in a window and hear it in the trained voice")
+    demo = steps.add_parser("demo", help="everything at once: read for five minutes, then hear your trained voice")
+    demo.add_argument("--language", default="en", help="el and en have ready sentences")
     args = parser.parse_args()
 
     # Each step loads only what it needs, so "cut" works without a graphics card or PyTorch.
     match args.step:
         case "record-yourself":
             from .recorder import main as run
+
+            run()
+        case "read-aloud":
+            from .read_aloud import main as run
 
             run()
         case "cut":
@@ -59,6 +67,15 @@ def main() -> None:
             from .compare import main as run
 
             run()
+        case "say":
+            from .say import main as run
+
+            run()
+        case "demo":
+            os.environ.setdefault("VOICE_WORK", f"work-demo-{args.language}")  # read by config, so before the import
+            from .demo import main as run
+
+            run(args.language)
         case "self-test":
             os.environ["VOICE_WORK"] = "work-self-test"  # read by config, so it must be set before the import
             from .selftest import main as run

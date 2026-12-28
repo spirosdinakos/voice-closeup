@@ -17,7 +17,7 @@ import soundfile as sf
 from . import audio, config, text
 from . import model as chatterbox
 from .permission import need_permission
-from .trainer import best_save, list_saves
+from .trainer import best_save, chosen_save
 
 TAKES = 3
 
@@ -168,9 +168,8 @@ def main(script: Path, load=None, new_listener=None) -> None:
     settings = config.load_settings()
 
     def load_trained():
-        """Chatterbox with the newest voice save and the best sound save."""
-        voices = list_saves(config.VOICE_SAVES)
-        return chatterbox.load(voices[-1] if voices else None, best_save(config.SOUND_SAVES))
+        """Chatterbox with the chosen voice save and the best sound save."""
+        return chatterbox.load(chosen_save(config.VOICE_SAVES), best_save(config.SOUND_SAVES))
 
     def load_whisper():
         """Whisper, loaded only when there is something to hear."""

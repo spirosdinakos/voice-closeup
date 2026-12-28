@@ -42,4 +42,5 @@ def prepare(text: str, language: str, say_as: dict[str, str] | None = None) -> s
         text = text.replace(";", "?").replace("\u037e", "?")  # Chatterbox turns ";" into a comma
     for word, spoken in (say_as or {}).items():
         text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", spoken, text, flags=re.IGNORECASE)
-    return " ".join(text.split())
+    # "Hello , you ?" -> "Hello, you?". A sign that stands alone makes the voice stumble.
+    return re.sub(r"\s+([,.!?;…])", r"\1", " ".join(text.split()))

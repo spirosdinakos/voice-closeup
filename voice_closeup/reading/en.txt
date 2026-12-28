@@ -1,0 +1,47 @@
+# Sentences to read aloud, written for this project. One recording per line.
+# Lines that start with * are for the comparison at the end. The training never hears them.
+Good morning. Today I will read a few sentences, calmly and clearly, the way I speak every day.
+In the morning I like to open the window and listen to the street while it slowly wakes up.
+I forgot my keys on the kitchen table, and I had to wait outside the house for a whole hour.
+Where did you go yesterday afternoon? I looked for you everywhere, and then I gave up.
+The sea was quiet, the sky was clear, and there was almost nobody on the beach.
+If you want to learn something well, try to explain it to a person who has never heard of it.
+Careful, that plate is hot! Leave it on the wooden board, and wait a little before you touch it.
+My grandfather always told the same story, and every time the ending was slightly different.
+Shall we take the train or the bus? The train is faster, but it leaves very early.
+The forest smelled of wet earth and pine, because it had been raining the whole night.
+I finished the book in two days. The beginning was slow, but then I could not put it down.
+The old clock on the wall suddenly stopped, and nobody remembered how to wind it up.
+First add the flour, then the oil, and at the end pour in the warm water, little by little.
+Why are you laughing? I am serious. The cat opened the door and walked out on the balcony.
+There is no need to hurry. We have the whole afternoon ahead of us, and the weather is lovely.
+The teacher wrote one word on the board, and asked everybody to think about what it means.
+When I was small, I was afraid of the dark. Now I enjoy how quiet the night can be.
+I am looking for a present for my sister. Something simple, that she can use every day.
+The bicycle broke down in the middle of the trip, so we walked back home, singing.
+Have you seen my glasses anywhere? I had them in my hand just five minutes ago.
+At the market everyone was shouting, fish, fruit, flowers, and I only wanted a lemon.
+A small mistake is not a disaster. We find it, we fix it, and then we carry on.
+The wind was so strong that the chairs were sliding across the yard by themselves.
+Every Sunday we all meet at my grandmother's house, and there is never enough space at the table.
+What would you do in my place? Would you tell the truth, or would you wait a little longer?
+The snow covered everything in a single night, and in the morning there was not a sound.
+I like my coffee without sugar, but I always want my tea with honey and cinnamon.
+Put your ear against the wall. Can you hear it? Somebody is playing the piano next door.
+Our neighbour plants tomatoes every spring, and every summer he shares them with the whole street.
+Stop for a moment and look around you. How many things are you seeing for the first time?
+The flight was late, the suitcases were lost, and still it was the best trip of our lives.
+Start with the easiest part. Once that is finished, the next one will look smaller.
+The dog was waiting by the door with its ears up, as if it knew who was coming.
+I do not agree with you, but I understand why you say it. Let me think about it some more.
+The lights of the city were shining in the river, and a boat passed slowly under the bridge.
+We finally did it! After all those attempts, the engine started on the very first try.
+Please keep the receipt. If the size is wrong, we will go back and change it tomorrow.
+I closed my eyes and remembered the smell of fresh bread from the bakery on the square.
+Who left the fridge open? The milk has gone bad, and now we have to go shopping again.
+The road climbs steeply, but from the top you can see the whole bay below you.
+Speak a little more slowly, so that everyone can follow you. Nobody is chasing us.
+That is all for today. Thank you for listening, and I hope we will talk again soon.
+* Good evening. This voice is not a person. It is a program that has learned to speak like me.
+* Would you like to hear the difference? Put on your headphones, and listen to the sharp sounds.
+* The rain stopped, the sun came out from behind the clouds, and the children ran back to the square.
