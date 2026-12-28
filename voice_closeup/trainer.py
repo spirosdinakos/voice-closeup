@@ -3,7 +3,6 @@
 import csv
 import json
 import math
-import pickle
 import random
 import time
 from collections.abc import Callable
@@ -106,15 +105,15 @@ class Trainer:
         """Load the newest save that can be read."""
         for save in reversed(list_saves(self.folder)):
             try:
-                data = torch.load(save, map_location="cpu", weights_only=False)
-            except (RuntimeError, EOFError, OSError, pickle.UnpicklingError) as error:
+                data = torch.load(save, map_location="cpu", weights_only=True)
+            except Exception as error:  # a damaged file can fail in many ways, and each one means: try the one before
                 print(f"Cannot read {save.name}: {error}")
                 continue
             self.layers.load(data["lora_state_dict"])
             self.step = data["step"]
             state_file = self.folder / "state.pt"
             if state_file.exists():
-                state = torch.load(state_file, map_location="cpu", weights_only=False)
+                state = torch.load(state_file, map_location="cpu", weights_only=True)
                 if state["step"] == self.step:
                     self.optimizer.load_state_dict(state["optimizer"])
                     self.scaler.load_state_dict(state["scaler"])

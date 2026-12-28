@@ -14,6 +14,31 @@ flowchart LR
 
 > **Only with permission.** Use your own voice, or the voice of someone who has said yes to an AI copy. Every step asks, and the watermark stays on. See the [rules](RULES.md).
 
+## Try it with your own voice
+
+You need Python 3.11, [FFmpeg](https://ffmpeg.org/download.html), a microphone and an NVIDIA card with 6 GB or more.
+
+```bash
+git clone https://github.com/spirosdinakos/voice-closeup
+cd voice-closeup
+# On Windows this line comes first, or everything runs on the processor
+pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+pip install -e ".[train,microphone]"
+python -m voice_closeup demo             # --language el for Greek
+```
+
+1. A window shows 45 sentences, one at a time. Press Space, read, press Space again. That is about five minutes of speech.
+2. Both trainings run by themselves.
+3. A page plays three sentences that the training never heard: the real you, next to every version of the copy.
+
+Then write anything, and hear it in your voice:
+
+```bash
+python -m voice_closeup --folder work-demo-en say
+```
+
+Use a wired microphone: many Bluetooth headsets leave out the high sounds, and the consonants get blurred. Five minutes are enough to hear the idea, not for a voice you would publish.
+
 ## What it reached
 
 One Greek speaker, 17 recordings, one NVIDIA card with 6 GB:
@@ -32,32 +57,12 @@ The second training is the less common one. Most LoRA projects we found for Chat
 
 ![The sound training brings every group of consonants closer](docs/images/consonants.svg)
 
-## How to use it
+## Train a voice for real work
 
-You need Python 3.11, [FFmpeg](https://ffmpeg.org/download.html) and an NVIDIA card with 6 GB or more. One to two hours of clear speech is a good start.
+This needs an hour of clear speech or more. Put the recordings in `work/recordings`, with subtitles of the same name (`talk.mp4` and `talk.vtt`).
 
 ```bash
-# Windows: install PyTorch for your card first, or it will only use the processor
-pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-pip install -e ".[train]"
 python -m voice_closeup self-test        # about 15 minutes: does every step work on this computer?
-```
-
-## Try it with your own voice
-
-```bash
-pip install -e ".[train,microphone]"
-python -m voice_closeup demo             # --language el for Greek
-```
-
-On Windows, `set VOICE_WORK=work-demo-en` and then `python -m voice_closeup say` opens a window where you write anything and hear it in your voice.
-
-A window shows 45 sentences, one at a time. Press Space, read, press Space again. It takes about five minutes of speech. Then both trainings run by themselves, and a page lets you hear the real you next to every version, saying three sentences that the training never heard.
-
-Use a wired microphone: many Bluetooth headsets leave out the high sounds, and the consonants get blurred. Five minutes are enough to hear the idea. A voice for real work needs an hour or more:
-
-```bash
-# Put recordings in work/recordings, with subtitles of the same name (talk.mp4 + talk.vtt)
 python -m voice_closeup cut              # add --transcribe to write missing subtitles
 python -m voice_closeup check
 python -m voice_closeup sample
@@ -98,7 +103,7 @@ learning_rate = 4e-5
 - A trained sound can blur a letter now and then ("μ" heard as "ν"). That is why `record` makes retakes.
 - The recordings, the clips and the trained voice are not here, and won't be.
 
-The numbers above come from the working scripts. This repository is their cleaned-up version. Its [tests](tests) run on small stand-in models, because a free test server has no graphics card.
+The numbers above come from the working scripts, and this repository is their cleaned-up version. The demo has run from start to finish on the same 6 GB card. The [tests](tests) run on small stand-in models, because a free test server has no graphics card.
 
 ## Thanks
 

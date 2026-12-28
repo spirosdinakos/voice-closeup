@@ -61,14 +61,14 @@ def test_training_learns(clips, module, folder):
 def test_stopping_and_continuing_gives_the_same_result(clips, work, module, folder):
     module.main(load=fake_model)
     saves = getattr(config, folder)
-    straight = torch.load(trainer.list_saves(saves)[-1], weights_only=False)
+    straight = torch.load(trainer.list_saves(saves)[-1], weights_only=True)
     saves.rename(work / "straight")
 
     module.main(load=fake_model, stop_after=5)
     with pytest.raises(SystemExit):
         module.main(load=fake_model)  # never writes over a training by accident
     module.main(load=fake_model, resume=True)
-    stopped = torch.load(trainer.list_saves(saves)[-1], weights_only=False)
+    stopped = torch.load(trainer.list_saves(saves)[-1], weights_only=True)
     assert stopped["step"] == straight["step"]
     for name, value in straight["lora_state_dict"].items():
         assert torch.allclose(value, stopped["lora_state_dict"][name], atol=1e-6), name

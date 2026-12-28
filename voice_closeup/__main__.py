@@ -8,6 +8,7 @@ from pathlib import Path
 def main() -> None:
     """Read the step from the command line and run it."""
     parser = argparse.ArgumentParser(prog="voice_closeup", description="From recordings to a checked narrator voice.")
+    parser.add_argument("--folder", help="where recordings and results are kept (default: work)")
     steps = parser.add_subparsers(dest="step", required=True, metavar="step")
 
     steps.add_parser("record-yourself", help="0. record your own voice with one button")
@@ -32,6 +33,8 @@ def main() -> None:
     demo = steps.add_parser("demo", help="everything at once: read for five minutes, then hear your trained voice")
     demo.add_argument("--language", default="en", help="el and en have ready sentences")
     args = parser.parse_args()
+    if args.folder:
+        os.environ["VOICE_WORK"] = args.folder  # read by config, so it must be set before a step is loaded
 
     # Each step loads only what it needs, so "cut" works without a graphics card or PyTorch.
     match args.step:
@@ -72,12 +75,12 @@ def main() -> None:
 
             run()
         case "demo":
-            os.environ.setdefault("VOICE_WORK", f"work-demo-{args.language}")  # read by config, so before the import
+            os.environ.setdefault("VOICE_WORK", f"work-demo-{args.language}")
             from .demo import main as run
 
             run(args.language)
         case "self-test":
-            os.environ["VOICE_WORK"] = "work-self-test"  # read by config, so it must be set before the import
+            os.environ["VOICE_WORK"] = "work-self-test"
             from .selftest import main as run
 
             run()

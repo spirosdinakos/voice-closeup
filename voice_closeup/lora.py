@@ -80,7 +80,7 @@ def _is_target(name: str, targets: tuple[str, ...]) -> bool:
 
 def merge(root: nn.Module, save: Path, strength: float = 1.0) -> int:
     """Add a trained save to the model's own weights, for speaking. Returns the training step of the save."""
-    data = torch.load(save, map_location="cpu", weights_only=False)
+    data = torch.load(save, map_location="cpu", weights_only=True)
     state = data["lora_state_dict"]
     scale = data["config"]["alpha"] / data["config"]["rank"] * strength
     with torch.no_grad():
